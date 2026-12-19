@@ -1,10 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
-  <title>Hyperion</title>
-  <rect width="24" height="24" fill="#0a0c0f" />
-  <g fill="none" stroke="#e8743b" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round">
-    <polyline points="2.5,12.0 8.1,12.0" />
-    <polyline points="11.9,10.9 16.1,6.7 21.6,6.7" />
-    <polyline points="11.9,13.1 15.5,16.7 17.8,16.7" />
-  </g>
-  <circle cx="10.0" cy="12.0" r="2.1" fill="#e8743b" />
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#073d27"/><path d="M16 4 6 8v7c0 6.2 4.2 11.1 10 12.5 5.8-1.4 10-6.3 10-12.5V8z" fill="#e8a900"/><circle cx="16" cy="15" r="5" fill="#073d27"/></svg>

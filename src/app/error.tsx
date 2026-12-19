@@ -1,11 +1,17 @@
 "use client";
 
-import type { ReactElement } from "react";
-import { RouteError } from "../components/common/RouteError";
-
-export default function Error(props: {
-  readonly error: Error & { digest?: string };
-  readonly reset: () => void;
-}): ReactElement {
-  return <RouteError {...props} flow="bridge view" backHref="/" />;
+export default function ErrorPage({ reset }: { error: Error; reset: () => void }) {
+  return (
+    <div className="stack">
+      <h1>Something went wrong</h1>
+      <p className="muted">
+        The page could not load. Your funds are unaffected; nothing was submitted.
+      </p>
+      <div>
+        <button className="btn" onClick={reset}>
+          Try again
+        </button>
+      </div>
+    </div>
+  );
 }

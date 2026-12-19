@@ -1,63 +1,47 @@
 import type { Metadata, Viewport } from "next";
+import type { ReactNode } from "react";
+
+import { Header } from "../components/Header";
+import { SessionProvider } from "../lib/session";
 import { archivo, plexMono } from "./fonts";
-import { PAGE_INK } from "./tokens";
-import { STELLAR_DEPLOYMENT } from "../config/testnet";
-import { Providers } from "./providers";
-import { Footer, Header, Main, Shell } from "../components/chrome";
 import "./globals.css";
 
-/**
- * The tab title says what the thing is rather than what it would like to be. No em dash, no
- * pipe separated tagline, no "the future of" anything.
- */
 export const metadata: Metadata = {
-  title: {
-    default: "Hyperion | Stellar Testnet bridge",
-    template: "%s / Hyperion",
-  },
+  title: { default: "BallersVault", template: "%s · BallersVault" },
   description:
-    "Bridge assets from Stellar Testnet using Axelar or Circle, and follow them to their destination.",
-  applicationName: "Hyperion",
-  authors: [{ name: "dotmantissa" }],
-  // Generated from the mark component by `npm run icons`, so the tab and the header cannot drift.
-  icons: {
-    icon: [
-      { url: "/icon.svg", type: "image/svg+xml" },
-      { url: "/favicon.ico", sizes: "16x16 32x32 48x48" },
-    ],
-    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
-  },
+    "Fund the journey. Verify the progress. Never own the player. Purpose-locked, independently verified sponsorship for young footballers, on Stellar.",
+  applicationName: "BallersVault",
+  icons: { icon: "/icon.svg" },
 };
 
-export const viewport: Viewport = {
-  colorScheme: "dark",
-  themeColor: PAGE_INK,
-};
+export const viewport: Viewport = { themeColor: "#073d27" };
 
 export const dynamic = "force-dynamic";
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html
-      lang="en"
-      data-theme="dark"
-      data-scroll-behavior="smooth"
-      className={`${archivo.variable} ${plexMono.variable}`}
-    >
-      <head>
-        <meta name="hyperion-deployment-commit" content={STELLAR_DEPLOYMENT.commit} />
-      </head>
+    <html lang="en" className={`${archivo.variable} ${plexMono.variable}`}>
       <body>
-        <Providers>
-          <a className="skipLink" href="#main-content">
+        <SessionProvider>
+          <a className="skipLink" href="#main">
             Skip to main content
           </a>
-          <Shell>
-            <Header />
-            <Main>{children}</Main>
-            <Footer />
-          </Shell>
-        </Providers>
+          <Header />
+          <main id="main" className="container">
+            {children}
+          </main>
+          <footer className="footer">
+            <div className="container spread">
+              <span>
+                <strong>BallersVault</strong>: fund the journey, verify the progress, never own the
+                player.
+              </span>
+              <span>
+                Sponsorships are not investments and carry no claim on any player&apos;s earnings.
+              </span>
+            </div>
+          </footer>
+        </SessionProvider>
       </body>
     </html>
   );

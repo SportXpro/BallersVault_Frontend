@@ -1,10 +1,4 @@
 .next
 node_modules
-public/favicon.ico
-public/apple-touch-icon.png
+package-lock.json
 src/app/fonts/*.woff2
-public/.icon-contact-sheet.png
-public/icon.svg
-
-# Local recovery checklist, never committed.
-/TASKS.md

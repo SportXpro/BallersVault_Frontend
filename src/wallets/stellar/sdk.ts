@@ -1,4 +1,4 @@
-import { TESTNET } from "../../config/testnet";
+import { NETWORK } from "../../config/network";
 import { assertWalletApproval, assertWalletNetwork, WalletSigningError } from "./signature";
 import type { WalletApprovalProvenance } from "./types";
 import {
@@ -71,8 +71,7 @@ export function createGenerationTracker() {
 }
 export type GenerationTracker = ReturnType<typeof createGenerationTracker>;
 
-export type SigningOperation =
-  "bridge" | "conversion" | "claim" | "claim-settlement" | "transaction";
+export type SigningOperation = "sign-in" | "contract-call";
 export interface PendingSigningRequest {
   operation: SigningOperation;
   account: string;
@@ -236,8 +235,8 @@ export function walletErrorGuidance(error: unknown): WalletConnectionGuidance {
   if (/network|testnet/.test(detail))
     return {
       category: "network_mismatch",
-      message: "The wallet is not connected to Stellar Testnet.",
-      action: "Switch your wallet to Stellar Testnet, then retry the connection.",
+      message: `The wallet is not connected to ${NETWORK.name}.`,
+      action: `Switch your wallet to ${NETWORK.name}, then retry the connection.`,
       install: false,
     };
   if (/did not respond|did not return.*in time|timed? ?out/.test(detail))
@@ -306,11 +305,11 @@ export async function walletAddress(
     }
     case "xbull": {
       const { xBullWalletConnect } = await import("@creit.tech/xbull-wallet-connect");
-      const bridge = new xBullWalletConnect();
+      const xbull = new xBullWalletConnect();
       try {
         signal?.throwIfAborted();
         const connected = await withTimeout(
-          bridge.connect(),
+          xbull.connect(),
           WALLET_CONNECT_TIMEOUT_MS,
           "xBull closed or did not respond to the connection request. Reopen the extension and try again.",
           false,
@@ -318,7 +317,7 @@ export async function walletAddress(
         );
         return await account(connected);
       } finally {
-        bridge.closeConnections();
+        xbull.closeConnections();
       }
     }
     case "lobstr": {
@@ -413,7 +412,7 @@ export async function walletNetwork(
         // "stellar" (or similar), because the actual network-mismatch is enforced by the
         // cryptographic signature check in verifyWalletSignature.
         if (String(connected.network) === "ripple") return "Ripple";
-        return TESTNET.networkPassphrase;
+        return NETWORK.networkPassphrase;
       }
       // Albedo and xBull do not expose a network query API. Network is validated at sign time.
       case "albedo":
@@ -526,11 +525,11 @@ export async function walletSign(
         signal,
       );
       if (network.error) throwWalletError(network.error);
-      assertWalletNetwork(network.networkPassphrase, TESTNET.networkPassphrase, "Freighter");
+      assertWalletNetwork(network.networkPassphrase, NETWORK.networkPassphrase, "Freighter");
       signal?.throwIfAborted();
       const result = await withTimeout(
         api.signTransaction(xdr, {
-          networkPassphrase: TESTNET.networkPassphrase,
+          networkPassphrase: NETWORK.networkPassphrase,
           address,
         }),
         WALLET_SIGN_TIMEOUT_MS,
@@ -549,7 +548,7 @@ export async function walletSign(
         client.tx({
           xdr,
           pubkey: address,
-          network: "testnet",
+          network: NETWORK.albedoNetwork,
           submit: false,
         }),
         WALLET_SIGN_TIMEOUT_MS,
@@ -562,18 +561,18 @@ export async function walletSign(
     }
     case "xbull": {
       const { xBullWalletConnect } = await import("@creit.tech/xbull-wallet-connect");
-      const bridge = new xBullWalletConnect();
+      const xbull = new xBullWalletConnect();
       try {
         signal?.throwIfAborted();
         signed = await withTimeout(
-          bridge.sign({ xdr, publicKey: address, network: TESTNET.networkPassphrase }),
+          xbull.sign({ xdr, publicKey: address, network: NETWORK.networkPassphrase }),
           WALLET_SIGN_TIMEOUT_MS,
           "xBull closed or did not respond to the signature request. Reopen the extension and try again.",
           true,
           signal,
         );
       } finally {
-        bridge.closeConnections();
+        xbull.closeConnections();
       }
       break;
     }
@@ -583,7 +582,7 @@ export async function walletSign(
         throw new Error("Your wallet account changed. Connect again.");
       signal?.throwIfAborted();
       const networkPassphrase = await walletNetwork(id, signal);
-      assertWalletNetwork(networkPassphrase, TESTNET.networkPassphrase, "LOBSTR");
+      assertWalletNetwork(networkPassphrase, NETWORK.networkPassphrase, "LOBSTR");
       signal?.throwIfAborted();
       signed = await withTimeout(
         api.signTransaction(xdr),

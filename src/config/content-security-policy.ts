@@ -1,4 +1,4 @@
-import { BROWSER_RESOURCE_ORIGINS } from "./testnet";
+import { BROWSER_RESOURCE_ORIGINS } from "./network";
 
 export function contentSecurityPolicy(nonce?: string, requestOrigin?: string): string {
   if (nonce !== undefined && !/^[A-Za-z0-9_-]{16,128}$/.test(nonce))
