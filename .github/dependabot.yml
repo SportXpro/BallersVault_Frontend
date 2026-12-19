@@ -1,52 +1,10 @@
-# Dependabot configuration for Hyperion Frontend.
-#
-# Runs weekly on Monday mornings UTC.
-
 version: 2
-
 updates:
-  - package-ecosystem: npm
-    directory: /
+  - package-ecosystem: "npm"
+    directory: "/"
     schedule:
-      interval: weekly
-      day: monday
-      time: "07:00"
-      timezone: Etc/UTC
-    open-pull-requests-limit: 5
-    # The current TypeScript ESLint stack requires the JavaScript compiler API.
-    ignore:
-      - dependency-name: typescript
-        versions: [">=7.0.0"]
-    commit-message:
-      prefix: "frontend"
-      include: scope
-    groups:
-      dev-dependencies:
-        dependency-type: development
-        patterns:
-          - "@types/*"
-          - "eslint*"
-          - "prettier"
-          - "typescript*"
-          - "vitest"
-      framework:
-        patterns:
-          - "next"
-          - "react"
-          - "react-dom"
-      wallets:
-        patterns:
-          - "@creit.tech/stellar-wallets-kit"
-          - "wagmi"
-          - "viem"
-          - "@tanstack/react-query"
-
-  - package-ecosystem: github-actions
-    directory: /
+      interval: "weekly"
+  - package-ecosystem: "github-actions"
+    directory: "/"
     schedule:
-      interval: weekly
-      day: monday
-    open-pull-requests-limit: 2
-    groups:
-      actions:
-        patterns: ["*"]
+      interval: "weekly"

@@ -1,5 +1,5 @@
 import { FeeBumpTransaction, Keypair, Transaction, TransactionBuilder } from "@stellar/stellar-sdk";
-import { TESTNET } from "../../config/testnet";
+import { NETWORK } from "../../config/network";
 import type { WalletApprovalProvenance } from "./types";
 
 export type WalletSigningErrorCode = "READ_ONLY_MODE" | "ACCOUNT_MISMATCH";
@@ -50,11 +50,11 @@ export function assertWalletApproval(
   if (options) {
     assertSigningAuthorized(options);
   }
-  if (!(["conversion", "bridge", "claim-settlement"] as const).includes(approval.operation))
+  if (!(["sign-in", "contract-call"] as const).includes(approval.operation))
     throw new Error("The approval operation is unsupported. Review the transaction again.");
   if (approval.account !== account)
     throw new Error("The wallet account changed. Review the transaction again.");
-  if (approval.network !== TESTNET.networkPassphrase)
+  if (approval.network !== NETWORK.networkPassphrase)
     throw new Error(
       "The approval is for a different Stellar network. Review the transaction again.",
     );
@@ -69,11 +69,11 @@ export function assertWalletApproval(
  */
 export function assertWalletNetwork(
   actualNetwork: string | null,
-  expectedNetwork: string = TESTNET.networkPassphrase,
+  expectedNetwork: string = NETWORK.networkPassphrase,
   walletName = "Your wallet",
 ): void {
   if (actualNetwork !== null && actualNetwork !== expectedNetwork)
-    throw new Error(`Switch ${walletName} to Stellar Testnet before signing.`);
+    throw new Error(`Switch ${walletName} to ${NETWORK.name} before signing.`);
 }
 
 // Re-exported here, next to the signature check it governs, so a reader of this file sees the
@@ -85,23 +85,23 @@ export { WalletSigningUncertainError } from "./timeout";
 export function verifyWalletSignature(original: string, signed: string, account: string): string {
   if (!signed)
     throw new Error(
-      "The wallet did not return a signed transaction (unreadable). Review the transfer again.",
+      "The wallet did not return a signed transaction (unreadable). Review the transaction again.",
     );
   let requested: Transaction | FeeBumpTransaction;
   let result: Transaction | FeeBumpTransaction;
   try {
-    requested = TransactionBuilder.fromXdr(original, TESTNET.networkPassphrase);
+    requested = TransactionBuilder.fromXdr(original, NETWORK.networkPassphrase);
   } catch {
     throw new Error("The transaction to sign is unreadable.");
   }
   try {
-    result = TransactionBuilder.fromXdr(signed, TESTNET.networkPassphrase);
+    result = TransactionBuilder.fromXdr(signed, NETWORK.networkPassphrase);
   } catch {
     throw new Error("The wallet returned an unreadable transaction envelope.");
   }
   if (requested instanceof FeeBumpTransaction || result instanceof FeeBumpTransaction)
     throw new Error(
-      "The wallet returned an unsupported fee-bump envelope. Hyperion signs standard transactions only.",
+      "The wallet returned an unsupported fee-bump envelope. BallersVault signs standard transactions only.",
     );
   if (!(requested instanceof Transaction) || !(result instanceof Transaction))
     throw new Error("The wallet returned an unsupported transaction envelope.");
@@ -111,9 +111,9 @@ export function verifyWalletSignature(original: string, signed: string, account:
     requestedHash.length !== resultHash.length ||
     !requestedHash.every((byte, index) => byte === resultHash[index])
   )
-    throw new Error("The wallet changed the transaction. Review the transfer again.");
+    throw new Error("The wallet changed the transaction. Review the transaction again.");
   const key = Keypair.fromPublicKey(account);
   if (!result.signatures.some((signature) => key.verify(resultHash, signature.signature)))
-    throw new Error("The wallet did not sign with the connected account on Stellar Testnet.");
+    throw new Error(`The wallet did not sign with the connected account on ${NETWORK.name}.`);
   return signed;
 }
