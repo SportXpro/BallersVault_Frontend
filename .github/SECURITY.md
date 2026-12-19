@@ -1,49 +1,26 @@
 # Security policy
 
-Hyperion frontend operates the user interface, wallet connection adapters, route pricing
-planner, and transfer status visualizer. Because the frontend prepares transactions for wallet
-signatures, client-side defects could construct invalid transfer parameters, misrepresent
-protocol fees, or expose user credentials.
+BallersVault holds sponsors' funds in escrow and stores private records about young players.
+Please report vulnerabilities privately.
 
-## Supported versions
+## Reporting
 
-| Revision        | Supported | Notes                      |
-| --------------- | --------- | -------------------------- |
-| `main`          | Yes       | Active development branch. |
-| Tagged releases | Not yet   | Pre-release phase.         |
+Use GitHub's **private vulnerability reporting** (Security → Report a vulnerability) on the
+affected repository. Do not open a public issue for security problems.
 
-Report vulnerabilities against the latest commit on `main`.
+Include the affected component, the steps to reproduce, and the impact you expect. We aim to
+acknowledge a report within 3 working days.
 
-## Reporting a vulnerability
+## Especially in scope
 
-Use GitHub private vulnerability reporting:
+- Any way to move escrowed USDC other than to an approved supplier through a fully approved
+  request, or to sponsors as a refund after cancellation.
+- Bypassing independent verification, the dispute window, or the one-address-one-role rule.
+- Exposing a player's private data (identity, birth date, guardian details, documents), above
+  all for players under 18.
+- Authentication bypass (SEP-10 challenge, API tokens, device pairing codes).
 
-**https://github.com/StellarHyperion/stellarhyperion-frontend/security/advisories/new**
+## Out of scope
 
-Advisories remain confidential between the reporter and maintainers until a coordinated
-disclosure date is established.
-
-Do not submit vulnerability reports through public issues or PR discussions.
-
-### What to include
-
-- Specific commit hash evaluated.
-- Affected component (e.g. wallet provider, planner arithmetic, transfer submission).
-- Attack prerequisites (e.g. malicious RPC node, malicious wallet extension).
-- Demonstrated security impact (e.g. transaction parameter spoofing, cross-site scripting).
-- Step-by-step reproduction instructions.
-
-## Scope
-
-### In scope
-
-- Transaction spoofing or parameter injection prior to wallet approval.
-- Cross-site scripting (XSS) or prototype pollution in client bundles.
-- Client-side quote manipulation that hides true protocol fees or destination amounts.
-- Insecure storage or leakage of user wallet keys or addresses.
-
-### Out of scope
-
-- Compromised browser extensions or malicious wallet software installed on the user device.
-- Upstream vulnerabilities in external RPC endpoints or wallet connect relays.
-- Social engineering attacks against users.
+Testnet-only denial of service, missing best-practice headers with no demonstrated impact, and
+issues in third-party wallets.

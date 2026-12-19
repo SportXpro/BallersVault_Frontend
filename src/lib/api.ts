@@ -41,7 +41,6 @@ function headers(token: string | null | undefined, json: boolean): HeadersInit {
   return h;
 }
 
- 
 export async function apiGet<T>(path: string, token?: string | null): Promise<T> {
   const res = await fetch(`${base()}${path}`, {
     headers: headers(token, false),
